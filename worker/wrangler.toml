@@ -1,0 +1,6 @@
+name = "axiorum-studio-api"
+main = "index.js"
+compatibility_date = "2026-01-01"
+[vars]
+ALLOWED_ORIGIN = "https://TU-USUARIO.github.io"
+GEMINI_MODEL = "gemini-2.5-flash-image"
