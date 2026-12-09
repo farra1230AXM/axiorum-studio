@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -24,6 +25,21 @@ jobs:
         with:
           path: public
           name: pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Wait for artifact availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          for i in $(seq 1 18); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --paginate --jq ".artifacts[] | select(.name == \"$ARTIFACT_NAME\" and .expired == false) | .id" | wc -l)
+            if [ "$count" -eq 1 ]; then
+              sleep 10
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Artifact not visible after polling"
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
