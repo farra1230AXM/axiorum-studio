@@ -1,0 +1,26 @@
+name: Hosting Edition ZIP
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/hosting-package.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package public frontend
+        run: |
+          mkdir hosting
+          cp index.html admin.html composition-lab.html hosting/
+          cp -R assets hosting/
+          cp hosting.htaccess hosting/.htaccess
+          cd hosting
+          zip -qr ../Axiorum-Studio-V1.0.0-Hosting.zip .
+          unzip -t ../Axiorum-Studio-V1.0.0-Hosting.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Axiorum-Studio-V1.0.0-Hosting
+          path: Axiorum-Studio-V1.0.0-Hosting.zip
